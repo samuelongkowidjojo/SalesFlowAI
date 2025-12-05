@@ -1,4 +1,3 @@
-
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { Lead, ProductContext, GeneratedContent, Prospect, MarketTrends, TrendItem, BusinessSolution } from "../types";
 
@@ -315,12 +314,14 @@ export const getExtendedTrendList = async (categoryName: string): Promise<TrendI
             contents: prompt,
             config: {
                 tools: [{ googleSearch: {} }],
-                responseMimeType: "application/json"
+                // responseMimeType is not allowed when using the googleSearch tool.
             }
         });
 
         if (response.text) {
-            return JSON.parse(response.text) as TrendItem[];
+            // Sanitize input to ensure valid JSON parsing
+            const cleanJson = response.text.replace(/```json|```/g, '').trim();
+            return JSON.parse(cleanJson) as TrendItem[];
         }
         return [];
     } catch (e) {
