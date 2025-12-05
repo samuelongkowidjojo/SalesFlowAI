@@ -236,12 +236,12 @@ const OfflineTools: React.FC<OfflineToolsProps> = ({ view, userId }) => {
     if (!imagePreview) return;
     
     // Check for Paid Key requirement for Veo via window.aistudio
-    if (window.aistudio) {
-        const hasKey = await window.aistudio.hasSelectedApiKey();
+    if ((window as any).aistudio) {
+        const hasKey = await (window as any).aistudio.hasSelectedApiKey();
         if (!hasKey) {
             try {
                 // Trigger Key Selection Dialog
-                await window.aistudio.openSelectKey();
+                await (window as any).aistudio.openSelectKey();
             } catch (e) {
                 console.error("Key selection failed", e);
                 return;
@@ -266,8 +266,8 @@ const OfflineTools: React.FC<OfflineToolsProps> = ({ view, userId }) => {
         
         // Special handling for Veo Key errors (Requested entity not found)
         if (err.message && err.message.includes("Requested entity was not found")) {
-             if (window.aistudio) {
-                 await window.aistudio.openSelectKey();
+             if ((window as any).aistudio) {
+                 await (window as any).aistudio.openSelectKey();
                  alert("Your selected API Key does not support Veo or is invalid. Please select a valid Paid API Key.");
              }
         } else {
